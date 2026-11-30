@@ -1,20 +1,23 @@
 # utils: lab program generator
 
-`utils` bundles eight lab programs. One call writes the full source code of a program to a `.txt` file in the current folder.
+## Quick start
+
+1. Install:
+
+```bash
+pip install https://tinyurl.com/mvknttuk
+```
+
+2. Get a program (writes `1.txt` ... `8.txt` in the current folder):
 
 ```python
 import utils
-
-utils.run(4)                   # writes 4.txt
-utils.run(4, overwrite=True)   # replaces an existing 4.txt
-utils.list_programs()          # prints the number mapping
+utils.run(4)
 ```
 
-Output:
+From a terminal in one line: `python -c "import utils; utils.run(4)"`
 
-```text
-Program 4 generated successfully: 4.txt
-```
+Replace an existing file: `utils.run(4, overwrite=True)`. List all programs: `utils.list_programs()`.
 
 The package only copies text. It does not run the generated code, does not use the network, and writes only `<number>.txt` in the current working directory.
 
@@ -49,7 +52,7 @@ To run a generated program, use `python 4.txt` directly, or rename it to `4.py` 
 ## Installation
 
 ```bash
-pip install https://tinyurl.com/hieutils
+pip install https://tinyurl.com/mvknttuk
 ```
 
 That's it. Git is not needed. Run the same command again with `--force-reinstall` to update.
