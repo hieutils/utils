@@ -1,32 +1,34 @@
-import math
+
+def hill_climbing(func, start, step=0.01, max_iter=1000):
+    x = start
+
+    for i in range(max_iter):
+        fx = func(x)
+        left = func(x - step)
+        right = func(x + step)
+
+        if right > fx and right >= left:
+            x += step
+        elif left > fx:
+            x -= step
+        else:
+            break
+
+    return x, func(x)
 
 
-def hill_climb(f, x, step, iters):
-    for i in range(iters):
-        best = max((x - step, x + step), key=f)
-        if f(best) <= f(x):
-            return x, f(x), i
-        x = best
-    return x, f(x), iters
+while True:
+    try:
+        expr = input("Enter function of x: ")
+        func = eval("lambda x: " + expr)
+        func(0)
+        break
+    except Exception:
+        print("Invalid function. Try again.")
 
+start = float(input("Enter starting value: "))
 
-def make_function(expr):
-    code = compile(expr.replace('^', '**'), '<f(x)>', 'eval')
-    names = {k: v for k, v in vars(math).items() if not k.startswith('_')}
-    return lambda x: eval(code, {'__builtins__': {}}, {**names, 'x': x})
+x, value = hill_climbing(func, start)
 
-
-print('Hill climbing: finds a maximum of f(x).')
-expr = input('f(x) = ')
-start = float(input('Start x: '))
-step = float(input('Step size: '))
-iters = 1000
-
-try:
-    x, fx, steps = hill_climb(make_function(expr), start, step, iters)
-except Exception as e:
-    print(f'Could not evaluate f(x) = {expr}: {e}')
-else:
-    print(f'Max found at x = {x:.4f}, f(x) = {fx:.4f} after {steps} steps')
-    if steps == iters:
-        print(f'Warning: stopped after {iters} moves. f may keep rising, so this is not a peak.')
+print("Maximum at x =", round(x, 4))
+print("Maximum value =", round(value, 4))

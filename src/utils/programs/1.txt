@@ -1,53 +1,121 @@
-WINS = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
 
-def winner(b):
+WINS = [
+    (0, 1, 2),
+    (3, 4, 5),
+    (6, 7, 8),
+    (0, 3, 6),
+    (1, 4, 7),
+    (2, 5, 8),
+    (0, 4, 8),
+    (2, 4, 6)
+]
+
+
+def winner(board):
     for x, y, z in WINS:
-        if b[x] != ' ' and b[x] == b[y] == b[z]:
-            return b[x]
+        if board[x] != ' ' and board[x] == board[y] == board[z]:
+            return board[x]
 
-def minimax(b, depth, computer):
-    """Search the game tree depth-first and return the minimax score and move."""
-    w = winner(b)
-    if w:
-        return (10 - depth if w == 'X' else depth - 10), None
-    if ' ' not in b:
+    return None
+
+
+def minimax(board, depth, computer):
+    w = winner(board)
+
+    if w == 'X':
+        return 10 - depth, None
+
+    if w == 'O':
+        return depth - 10, None
+
+    if ' ' not in board:
         return 0, None
-    best = (-100 if computer else 100), None
-    for i in range(9):
-        if b[i] == ' ':
-            b[i] = 'X' if computer else 'O'
-            score = minimax(b, depth + 1, not computer)[0]
-            b[i] = ' '
-            if (computer and score > best[0]) or (not computer and score < best[0]):
-                best = score, i
-    return best
 
-def show(b):
-    for r in (0, 3, 6):
-        print(' | '.join(b[i] if b[i] != ' ' else str(i) for i in range(r, r + 3)))
+    best_score = -100 if computer else 100
+    best_move = None
+
+    for i in range(9):
+        if board[i] == ' ':
+            board[i] = 'X' if computer else 'O'
+
+            score, _ = minimax(board, depth + 1, not computer)
+
+            board[i] = ' '
+
+            if computer and score > best_score or not computer and score < best_score:
+                best_score = score
+                best_move = i
+
+    return best_score, best_move
+
+
+def show(board):
+    for r in range(0, 9, 3):
+        row = []
+
+        for i in range(r, r + 3):
+            if board[i] == ' ':
+                row.append(str(i))
+            else:
+                row.append(board[i])
+
+        print(' | '.join(row))
+
     print()
 
-def game_over(b):
-    msg = {'X': 'Computer wins!', 'O': 'You win!'}.get(winner(b)) or (' ' not in b and 'Draw!')
-    if msg:
-        print(msg)
-    return bool(msg)
 
-b = [' '] * 9
-print('Tic Tac Toe - depth-first minimax; you are O, computer is X\n')
-show(b)
+def game_over(board):
+    w = winner(board)
+
+    if w == 'X':
+        print("Computer wins!")
+        return True
+
+    if w == 'O':
+        print("You win!")
+        return True
+
+    if ' ' not in board:
+        print("It's a draw!")
+        return True
+
+    return False
+
+
+board = [' '] * 9
+
+print("TIC TAC TOE")
+print("You are O, Computer is X\n")
+show(board)
+
 while True:
-    move = input('Your move (0-8): ').strip()
-    if move not in [str(i) for i in range(9) if b[i] == ' ']:
-        print('Invalid move, try again.')
+    move = input("Your move (0-8): ")
+
+    if not move.isdigit():
+        print("Invalid input. Enter a number from 0 to 8.")
         continue
-    b[int(move)] = 'O'
-    show(b)
-    if game_over(b):
+
+    move = int(move)
+
+    if move < 0 or move > 8:
+        print("Invalid position. Try again.")
+        continue
+
+    if board[move] != ' ':
+        print("Position already occupied. Try again.")
+        continue
+
+    board[move] = 'O'
+    show(board)
+
+    if game_over(board):
         break
-    cell = minimax(b, 0, True)[1]
-    b[cell] = 'X'
-    print(f'Computer plays {cell}')
-    show(b)
-    if game_over(b):
+
+    score, cell = minimax(board, 0, True)
+    board[cell] = 'X'
+
+    print("Computer plays:", cell)
+    show(board)
+
+    if game_over(board):
         break
