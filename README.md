@@ -34,17 +34,17 @@ The package only copies text. It does not run the generated code, does not use t
 | 2 | Minimax with Alpha-Beta pruning | fixed game tree | Standard library |
 | 3 | Hill climbing optimization (interactive) | user input | Standard library |
 | 4 | K-Nearest Neighbours | Iris | NumPy, scikit-learn |
-| 5 | K-Means clustering | Iris | NumPy, scikit-learn |
+| 5 | K-Means clustering with a cluster plot | Iris | NumPy, scikit-learn, Matplotlib |
 | 6 | Logistic Regression (versicolor vs virginica) | Iris | NumPy, scikit-learn |
 | 7 | Gaussian Naive Bayes | Iris | NumPy, scikit-learn |
 | 8 | 8-puzzle using A* search (interactive) | user input | Standard library |
 
-Programs 4-7 load Iris with `sklearn.datasets.load_iris`, which ships with scikit-learn, so no download or CSV file is needed. The algorithms themselves are implemented with NumPy.
+Programs 4-7 load Iris with `sklearn.datasets.load_iris`, which ships with scikit-learn, so no download or CSV file is needed. The algorithms themselves are implemented with NumPy. Programs 4, 6, and 7 print precision, recall, F1-score, and accuracy reports. Program 5 displays the clusters and centroids using the first two features as plot axes; clustering itself uses all four features.
 
 Install the libraries for programs 4-7:
 
 ```bash
-pip install numpy scikit-learn
+pip install numpy scikit-learn matplotlib
 ```
 
 To run a generated program, use `python 4.txt` directly, or rename it to `4.py` first.
@@ -59,7 +59,7 @@ That's it. Git is not needed. Run the same command again with `--force-reinstall
 
 If `pip` is not found, use `python -m pip` (Linux) or `py -m pip` (Windows).
 
-Programs 4-7 also need `pip install numpy scikit-learn` to run.
+Programs 4, 6, and 7 need `pip install numpy scikit-learn`. Program 5 also needs Matplotlib: `pip install numpy scikit-learn matplotlib`.
 
 Do not run plain `pip install utils`: that downloads an unrelated package from PyPI.
 

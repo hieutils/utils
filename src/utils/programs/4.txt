@@ -2,10 +2,13 @@ from collections import Counter
 
 import numpy as np
 from sklearn.datasets import load_iris
+from sklearn.metrics import classification_report
 from sklearn.model_selection import train_test_split
 
 
 def knn_predict(X_train, y_train, X_test, k=3):
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or not 1 <= k <= len(X_train):
+        raise ValueError('k must be an integer between 1 and the number of training samples')
     preds = []
     for x in X_test:
         nearest = np.argsort(np.linalg.norm(X_train - x, axis=1))[:k]
@@ -13,9 +16,11 @@ def knn_predict(X_train, y_train, X_test, k=3):
     return np.array(preds)
 
 
-X, y = load_iris(return_X_y=True)
+iris = load_iris()
+X, y = iris.data, iris.target
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
 
 for k in (1, 3, 5, 7):
-    acc = np.mean(knn_predict(X_train, y_train, X_test, k) == y_test)
-    print(f'k={k}: test accuracy {acc:.2%}')
+    predictions = knn_predict(X_train, y_train, X_test, k)
+    print(f'KNN classification report (k={k}):')
+    print(classification_report(y_test, predictions, target_names=iris.target_names, zero_division=0))

@@ -1,5 +1,6 @@
 import numpy as np
 from sklearn.datasets import load_iris
+from sklearn.metrics import classification_report
 from sklearn.model_selection import train_test_split
 
 
@@ -18,6 +19,5 @@ X_train, X_test, y_train, y_test = train_test_split(iris.data, iris.target, test
 
 model = train(X_train, y_train)
 preds = predict(X_test, model)
-print(f'Test accuracy: {np.mean(preds == y_test):.2%}')
-for c in model:
-    print(f'{iris.target_names[c]}: {np.sum((preds == c) & (y_test == c))}/{np.sum(y_test == c)} correct')
+print('Test classification report:')
+print(classification_report(y_test, preds, target_names=iris.target_names, zero_division=0))

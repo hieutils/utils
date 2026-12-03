@@ -15,7 +15,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-programs = ["numpy", "scikit-learn"]
+programs = ["numpy", "scikit-learn", "matplotlib"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,5 +1,6 @@
 import numpy as np
 from sklearn.datasets import load_iris
+from sklearn.metrics import classification_report
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -29,4 +30,6 @@ X_train, X_test = scaler.transform(X_train), scaler.transform(X_test)
 w, b = train(X_train, y_train)
 print('Weights:', w.round(2), 'Bias:', round(b, 2))
 print(f'Train accuracy: {np.mean(predict(X_train, w, b) == y_train):.2%}')
-print(f'Test accuracy:  {np.mean(predict(X_test, w, b) == y_test):.2%}')
+predictions = predict(X_test, w, b)
+print('Test classification report:')
+print(classification_report(y_test, predictions, target_names=['versicolor', 'virginica'], zero_division=0))

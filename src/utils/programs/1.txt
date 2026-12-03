@@ -6,6 +6,7 @@ def winner(b):
             return b[x]
 
 def minimax(b, depth, computer):
+    """Search the game tree depth-first and return the minimax score and move."""
     w = winner(b)
     if w:
         return (10 - depth if w == 'X' else depth - 10), None
@@ -17,7 +18,7 @@ def minimax(b, depth, computer):
             b[i] = 'X' if computer else 'O'
             score = minimax(b, depth + 1, not computer)[0]
             b[i] = ' '
-            if score > best[0] if computer else score < best[0]:
+            if (computer and score > best[0]) or (not computer and score < best[0]):
                 best = score, i
     return best
 
@@ -33,7 +34,7 @@ def game_over(b):
     return bool(msg)
 
 b = [' '] * 9
-print('Tic Tac Toe - you are O, computer is X\n')
+print('Tic Tac Toe - depth-first minimax; you are O, computer is X\n')
 show(b)
 while True:
     move = input('Your move (0-8): ').strip()
