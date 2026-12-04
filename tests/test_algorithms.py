@@ -1,17 +1,30 @@
 import ast
 import heapq
+import importlib.util
 import math
-from collections import Counter
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
 import unittest
 
 
 PROGRAMS = Path(__file__).parents[1] / 'src' / 'utils' / 'programs'
 
-try:
-    import numpy as np
-except ImportError:
-    np = None
+HAS_LIBS = all(
+    importlib.util.find_spec(name) for name in ('numpy', 'sklearn', 'matplotlib')
+)
+
+
+def run_script(number, env):
+    result = subprocess.run(
+        [sys.executable, str(PROGRAMS / f'{number}.txt')],
+        capture_output=True, text=True, env=env, timeout=120,
+    )
+    if result.returncode != 0:
+        raise AssertionError(result.stderr)
+    return result.stdout
 
 
 def load_definitions(number, function_names, constants=(), namespace=None):
@@ -46,51 +59,32 @@ class AlgorithmTests(unittest.TestCase):
         self.assertEqual(code['alpha_beta'](1, 3, -math.inf, math.inf, True), 5)
 
     def test_hill_climb_reaches_local_maximum(self):
-        code = load_definitions(3, {'hill_climb'})
-        x, value, _ = code['hill_climb'](lambda x: -(x - 2) ** 2, 0, 1, 10)
+        code = load_definitions(3, {'hill_climbing'})
+        x, value = code['hill_climbing'](lambda x: -(x - 2) ** 2, 0, 1, 10)
         self.assertEqual((x, value), (2, 0))
 
-    @unittest.skipIf(np is None, 'NumPy is an optional dependency')
-    def test_knn_classifies_and_validates_k(self):
-        code = load_definitions(4, {'knn_predict'}, namespace={'Counter': Counter, 'np': np})
-        X = np.array([[0], [1], [2], [3]])
-        y = np.array([0, 0, 1, 1])
-        self.assertEqual(code['knn_predict'](X, y, np.array([[0.2], [2.8]]), 3).tolist(), [0, 1])
-        with self.assertRaises(ValueError):
-            code['knn_predict'](X, y, X[:1], 0)
-
-    @unittest.skipIf(np is None, 'NumPy is an optional dependency')
-    def test_kmeans_handles_identical_points_and_returns_consistent_labels(self):
-        code = load_definitions(5, {'kmeans'}, namespace={'np': np})
-        X = np.ones((4, 2))
-        centroids, labels = code['kmeans'](X, 2)
-        expected = np.linalg.norm(X[:, None] - centroids, axis=2).argmin(axis=1)
-        self.assertTrue(np.array_equal(labels, expected))
-        self.assertTrue(np.array_equal(centroids, np.ones((2, 2))))
-
-    @unittest.skipIf(np is None, 'NumPy is an optional dependency')
-    def test_logistic_regression_learns_separable_data(self):
-        code = load_definitions(6, {'train', 'predict'}, namespace={'np': np})
-        X = np.array([[-2.0], [-1.0], [1.0], [2.0]])
-        y = np.array([0, 0, 1, 1])
-        weights, bias = code['train'](X, y, lr=0.2, iters=1000)
-        self.assertTrue(np.array_equal(code['predict'](X, weights, bias), y))
-
-    @unittest.skipIf(np is None, 'NumPy is an optional dependency')
-    def test_gaussian_naive_bayes_classifies_separable_data(self):
-        code = load_definitions(7, {'train', 'predict'}, namespace={'np': np})
-        X = np.array([[-2.0], [-1.0], [1.0], [2.0]])
-        y = np.array([0, 0, 1, 1])
-        self.assertTrue(np.array_equal(code['predict'](X, code['train'](X, y)), y))
+    @unittest.skipIf(not HAS_LIBS, 'NumPy, scikit-learn and Matplotlib are optional')
+    def test_iris_programs_run_and_are_accurate(self):
+        env = dict(os.environ, MPLBACKEND='Agg')
+        for number in (4, 6, 7):
+            with self.subTest(program=number):
+                out = run_script(number, env)
+                accuracy = float(re.search(r'Accuracy:\s*([0-9.]+)', out).group(1))
+                self.assertGreaterEqual(accuracy, 0.8)
+        out = run_script(5, env)
+        self.assertIn('Centroids:', out)
+        self.assertIn('Cluster of each flower:', out)
 
     def test_astar_solves_nearby_board_and_rejects_unsolvable_board(self):
         code = load_definitions(
             8,
-            {'manhattan', 'neighbours', 'solvable', 'a_star'},
-            {'GOAL'},
+            {'heuristic', 'get_moves', 'solvable', 'a_star'},
+            {'goal'},
             {'heapq': heapq},
         )
-        self.assertEqual(code['a_star']((1, 2, 3, 4, 5, 6, 7, 0, 8)), 1)
+        path = code['a_star']((1, 2, 3, 4, 5, 6, 7, 0, 8))
+        self.assertEqual(len(path) - 1, 1)
+        self.assertEqual(path[-1], (1, 2, 3, 4, 5, 6, 7, 8, 0))
         self.assertTrue(code['solvable']((1, 2, 3, 4, 5, 6, 7, 8, 0)))
         self.assertFalse(code['solvable']((2, 1, 3, 4, 5, 6, 7, 8, 0)))
 
